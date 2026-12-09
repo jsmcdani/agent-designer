@@ -22,11 +22,18 @@ another customer's colours, fields, reasons or wording. Ask; offer the platform 
 - The deployment itself is created in **Setup**: deploying an `EmbeddedServiceConfig` by metadata fails on
   a required hosting `site` that only the Setup wizard creates. Create in Setup, then retrieve and commit.
 - A fresh **retrieve** of `EmbeddedServiceConfig` can drop required channel booleans. Merge into the
-  committed file; never overwrite it.
+  committed file; never overwrite it. A retrieved file can also LACK settings that are set in the org
+  (the channel's `embeddedConfig` block, `clientVersion`), so a whole-file deploy from an old copy can
+  clear them. Retrieve fresh, diff, then deploy.
+- Reference: Salesforce publishes its own setup skills in `forcedotcom/sf-skills`
+  (`service-digital-engagement-deployment-configure`, `…-channel-configure`). Use them, but where they
+  differ from what has been deployed and proven, trust the proven result: choice lists DO deploy as
+  `ChoiceList` metadata, and branding DOES deploy as `BrandingSet` metadata (then republish).
 
 ## 1. The deployment (Setup → Embedded Service Deployments → New → Messaging for In-App and Web → Web)
 Metadata: `EmbeddedServiceConfig` (`deploymentFeature` EmbeddedMessaging, `deploymentType` Web).
-Ask: the deployment name; the **messaging channel** it serves (the Designer created it, usually
+Ask: the deployment name; Enhanced Chat version (`clientVersion` WebV1 / WebV2; v2 for new builds); the
+**messaging channel** it serves (the Designer created it, usually
 `<Channel>`); whether guests are allowed (`areGuestUsersAllowed`), terms & conditions
 (`isTermsAndConditionsEnabled` / `…Required`), `shouldHideAuthDialog`.
 
@@ -53,7 +60,9 @@ which slot it fills:
 |---|---|---|
 | `MIAW_Header` | `lightningSnapin__MessagingHeader` | the window header (logo, title, close/minimize) |
 | `MIAW_Prechat` | `lightningSnapin__MessagingPreChat` | the pre-chat form |
-| text bubble | `lightningSnapin__MessagingTextMessageBubble` | how a text message renders |
+| text message | `lightningSnapin__MessagingTextMessageBubble` | how a text message renders |
+These three are the only slots. A component that exists but isn't registered on the deployment does
+nothing.
 - **Pre-chat LWC** submits by firing `prechatsubmit` with `{ detail: { value: { <ParamName>: value, … } } }`
   — the keys are the channel's custom parameter names. It runs in a **sandboxed iframe without
   allow-forms**: a `<form>` / `type="submit"` is silently blocked. Use a plain button with an onclick.
@@ -85,12 +94,19 @@ launcher display `fabDisplayModeForWeb` / `fabDisplayModeForMobileWeb` (e.g. Ico
 `isInvitationEnabled`, `isChatInvitationCustomizable`, `isSendInvtAllowedAfterAccept/Reject`, `isEnabled`.
 These booleans are **required** on deploy even when unchanged.
 
-## 6. Automated messages
-- Channel `automatedResponses` (`type` e.g. OptOutConfirmation, HelpResponse; `language`; `response`).
-- Messages such as "are you still there?", chat ended, re-routed: `ConversationMessageDefinition`
-  (`type` AutoResponse, `constants` Title + `messageLayouts` text, `language`). Inactivity timing is set
-  on the messaging settings / channel in Setup — ask the customer's wait and close times.
-- The Designer's channel ships English opt-out/help keywords and replies as a starting point. Ask for the
+## 6. Automated messages, idle timing, files, transcript (on the CHANNEL)
+- Channel `automatedResponses`, one per `type`: `OptOutConfirmation`, `HelpResponse`,
+  `AgentEndEngagementResponse` (chat ended; optional post-chat URL), `EndUserIdleResponse` (idle warning,
+  `responseTimeoutInMins`), `EndUserInactiveResponse` (closed for no reply), `RerouteResponse`,
+  `RoutingUnavailableResponse` (the last two need a recent API version). A `ConversationMessageDefinition`
+  (`type` AutoResponse) does **nothing** until it is wired to one of these types and active.
+- Idle: `endUserIdleTimeOut` (minutes), `endUserIdleAction` (Inactivate / End / InactivateAndEnd),
+  `isAgentMessageResetInactivityEnabled`. Ask the customer's warning and close times.
+- `embeddedConfig`: file upload `isAttachmentUploadEnabled`, `allowedFileTypes` (comma list, no spaces),
+  `isFileAttachmentExtUnrestricted`, `maxFileSize` (MB); transcript download `isSaveTranscriptEnabled`.
+  Ask whether customers may send files at all (a public chat usually should not).
+- The Designer's channel ships SMS-style English opt-out/help keywords and replies as a starting point
+  (opt-out includes "end" and "stop", which a web chat customer may type mid-conversation). Ask for the
   customer's wording and languages and change them; add a `messagingKeywords` / `automatedResponses`
   block per language.
 
@@ -108,8 +124,11 @@ If they don't use Omni-Channel, the Designer builds no hand-off. Never invent on
 - **CORS** (Setup → CORS) allowlist for the site origin, if the site calls Salesforce APIs.
 - **Trusted URLs (CSP)** (`CspTrustedSite`) for any site the agent links to or loads images from —
   Agentforce blocks links to untrusted URLs. Grant the narrowest directive (e.g. image only).
-- Client API (`embeddedservice_bootstrap`): settings such as language, `prechatAPI` for hidden
-  fields, `utilAPI` to open/close or send, and lifecycle events. Use only what the customer's page needs.
+- Client API (`embeddedservice_bootstrap`): `settings` (language and others), `prechatAPI`
+  (`setHiddenPrechatFields`), `utilAPI` (launch / hide / send a message), `autoResponseAPI` (post-chat URL
+  parameters), and window events (`onEmbeddedMessaging…`). Use only what the customer's page needs.
+- Not settable by metadata (Setup only): creating the Web deployment, reCAPTCHA, contextual invitations.
+  Custom labels for chat text are Tooling-API records and need Translation Workbench on, even for English.
 
 ## 9. The people side (only if chats hand off to people)
 - Each person who takes chats needs the **Enhanced Chat User** permission set license
