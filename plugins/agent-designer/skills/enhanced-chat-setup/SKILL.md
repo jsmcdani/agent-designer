@@ -147,6 +147,18 @@ Fresh private window → open chat → fill pre-chat → the agent answers → a
 queue/person with the pre-chat details. Check the messaging session record has the pre-chat values.
 An empty `ConversationEntry` list is normal for Enhanced Chat and proves nothing.
 
+## 11. The platform safety check (customer agents)
+Before the router runs, the platform can classify a customer turn as prompt injection or reverse
+engineering. On a hit, none of the agent's code runs, the customer's text is replaced, and later turns in
+that chat are often refused too. The Designer's route check reports these as **safety refusals**, apart
+from routing misses. No agent change fixes them; there is no override that works on a published agent and
+the org toggles don't control it. What helps:
+- Take identifiers through **pre-chat fields or answer buttons** rather than free typing where you can.
+- Use **realistic example and test values** — never sequential or repeated digits like `C3456789` or `11111`
+  (afroute L025 flags these in the agent text).
+- If normal replies keep getting refused, open a Salesforce Support case. A ready template:
+  `support-case-safety-check.md` next to this skill.
+
 ## Handing back
 Tell the user plainly what is live, what is still theirs (publishing the site snippet, licenses), then
 call the step_out's `resume.tool` with the same design id. The Designer re-checks the deployment itself.
