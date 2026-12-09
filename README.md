@@ -16,6 +16,10 @@ A single plugin, **`agent-designer`**:
 - a **hooks module** that draws the live pane (the intro/help page first, then the six steps, updating on
   its own timer from a small state file);
 - the **`/designer-demo`** skill — a guided, teaching walkthrough you run one step at a time.
+- two **setup guides** the Designer hands off to when a step is your org's own setup (it says which in
+  `step_out.skill`): **`enhanced-chat-setup`** (the customer chat window: deployment, branding, custom
+  components, pre-chat form, channel, site, the people side) and **`agent-knowledge-setup`** (Knowledge
+  Articles vs a Data Library, and why an agent finds nothing).
 
 ## Install
 ```text
