@@ -82,6 +82,14 @@ Per field (`embeddedServiceFormFields`): `formField` (must match a channel custo
   (`valueName`, `order`, `isDefaultValue`; no label element). The form field links with
   `<choiceList>Name</choiceList>` + `formFieldType` ChoiceList. Each reason the Designer maps to a task
   must be one of these values.
+- **What the customer sees for each reason** is a custom label linked on the value:
+  `choiceListValue` → `embeddedServiceCustomLabels` with `customLabel` (the label's name) and `labelKey`
+  `EM_PreChat_ChoiceList_PrechatCustomFieldLabel`. The Designer writes these (one label per reason).
+  Without them, or with **Translation Workbench off**, the form shows the raw value names (`Case_Status`).
+  The fix is the org's own setting: Setup → Translation Language Settings → **Enable**, then **Edit** the
+  language customers chat in, tick **Active**, Save, and publish the chat window again. The deployment's
+  "Set Custom Labels" dialog may still say "add your user language" after this — the metadata labels work
+  anyway (proven in real chat, 2026-12-10).
 - **Hidden pre-chat** (values the website passes, not the customer): a hidden form field, set from the
   page with the bootstrap `prechatAPI` before the chat starts.
 - Ask which details to collect and which are required. Collect only what the agent or the person
