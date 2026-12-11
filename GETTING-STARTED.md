@@ -1,82 +1,78 @@
 # Getting Started — Agent Designer
 
-This is a guided tool for building a **governed Agentforce agent from plain words** — grounded on your
-real org, and gated before anything deploys. You describe what you want; it confirms the real fields on
-your org (so nothing is invented), shapes small focused topics, writes the agent-script for you, and
-stops at a checkpoint for your approval. A side panel shows each step; the terminal explains what it did.
+The Agent Designer builds **governed Agentforce agents** for your Salesforce org from a plain description.
+You describe what you want; it confirms the real fields on your org (nothing is invented), shapes small
+focused topics, writes the agent for you, checks it, and stops for your approval at every stage.
 
-You can watch the built-in walkthrough once and then do it yourself.
+This page gets you to your first agent in Claude Desktop or claude.ai. (Using Claude Code instead? See the
+end.)
 
 ---
 
-## 1. Install (about a minute)
+## 1. Connect (about a minute)
 
-You'll need **Claude Code**. In it, run:
+1. In Claude Desktop or claude.ai, open **Settings → Connectors → Add custom connector**.
+2. Name it **Agent Designer** and paste the connector URL your administrator gave you (it ends in `/mcp`).
+3. Start a new chat and ask **"What can the Agent Designer do?"** Claude opens a sign-in page the first
+   time: use your Metalligence login, the same one you use for the Intelligence app.
 
-```
-/plugin marketplace add jsmcdani/agent-designer
-/plugin install agent-designer
-```
+You'll get a short welcome: what the Designer builds, how a design moves, and what is safe.
 
-If Claude Code asks to enable the plugin or reload, say yes.
+## 2. Describe your first agent
 
-## 2. Point it at the gateway
+Say what the agent should do, who uses it, and what it should help with. No object names or API
+knowledge needed. For example:
 
-The tool talks to a **gateway** (the governed build runs there, not on your laptop). Set its URL — your
-contact will give you the exact value:
+> *Build an agent that shows our service reps the status of their own open cases.*
 
-```
-export AGENT_DESIGNER_URL="<gateway URL you were given>"
-```
+Or pick **Build an agent for my team** from the **+** menu.
 
-When the walkthrough logs in, use your **own org admin login**. Tip: so your password never lands in a
-log, you can run the login yourself by typing `! ` followed by the login command — only the result is kept.
+## 3. Move through the stages
 
-## 3. Open the live panel
+Each stage shows a card and **pauses for your go**. The card tells you what this stage did, what you
+decide, and what comes next. Say **"go on"**, or ask for a change first.
 
-```
-/designer
-```
+| Stage | What happens | What you decide |
+|---|---|---|
+| **Ground** | reads your org's objects and fields live | are these the right objects? |
+| **Propose** | splits the job into topics, one job each | add, remove, rename or merge topics |
+| **Map** | binds real fields to each topic; an invented field is **dropped** | are these the right fields? |
+| **Frame** | places the agent | whose records: their own, their team's, or everything |
+| **Resolve** | compares each topic with proven building blocks | reuse a block or author a new topic |
+| **Author** | drafts each new topic and checks it doesn't overlap another | read the drafts |
+| **Actions** | defines what each new topic reads or changes | confirm what it may do |
+| **Draft** | names and assembles the agent | its developer name and label |
+| **Gate** | runs the full checks | nothing if it passes; otherwise Claude explains each fix |
 
-You'll see the intro: what the tool is, the **six steps**, and that **help is built in**.
+Everything up to here, and the **dry run** that follows, is **read-only**: nothing in your org changes.
+A **live deploy** happens only after you explicitly say so.
 
-## 4. Learn it — run the guided walkthrough
+Not sure what something means? Just ask, for example **"what do I decide here?"** or **"what is a tier?"**.
+Answers come from the Designer's guide, for the stage you're on.
 
-```
-/designer-demo
-```
+## 4. After it's live
 
-It drives the build **one step at a time** and explains each one. After a step it pauses — just say
-**keep going** to advance. You'll move through:
-
-| Step | What happens |
-|------|--------------|
-| **describe** | you say what the agent should do, in plain words — no field or API knowledge |
-| **ground** | it runs a live check on your org and confirms the **real** fields (nothing invented) |
-| **propose** | small, single-purpose topics (one job each, not a do-everything bot) |
-| **map** | binds only real fields — a made-up one gets **dropped** (that's the guard) |
-| **draft** | the server writes the agent-script for you |
-| **gate** | it validates everything; **nothing deploys until you approve** |
-
-Everything up to the gate is **read-only** — no records are read or changed, nothing happens to your org.
-
-## 5. Try it yourself
-
-Run `/designer-demo` again (or just start describing) with **your own** idea — for example,
-*"an agent that tells a technician how an asset is doing and when it was last serviced."* Follow the same
-steps. The panel fills in as you go, and the help text explains each step if you're unsure.
+- **"What's the status of <agent>?"** shows which version is live.
+- **"Change my agent <name>"** starts a governed edit, checked against the live version and verified
+  after it goes live.
+- A **customer-facing** agent adds a bot user and the customer chat setup. When a step belongs to your
+  org's own setup (like creating the chat window), the Designer stops and tells you what to do, with the
+  guide for it.
 
 ---
 
 ## If something looks off
-- **No panel showing?** Type `/designer` — it opens at any window width.
-- **Unsure what a step means?** The panel shows help for the current step under **"now: …"**, and you
-  can always ask.
+- **"There was a problem displaying content"** or **"Unable to reach"** on a card: start a new chat. If it
+  persists, remove the connector and add it again with the same URL.
+- **The design seems to have stopped:** it's waiting for your go. Say "go on".
+- **Anything else:** ask Claude. The built-in help covers troubleshooting, and says plainly when something
+  isn't covered.
 
-## What's safe to know
-Describe → gate **never changes your org**. A real deploy happens only when you explicitly approve it —
-and even then it offers a dry-run first.
+## Using Claude Code instead
+Install the plugin (`/plugin marketplace add jsmcdani/agent-designer`, then
+`/plugin install agent-designer`), set `AGENT_DESIGNER_URL` to the gateway URL you were given, then run
+**`/designer`** for the live pane and **`/designer-demo`** for the guided walkthrough.
 
 ---
 
-Questions along the way? Reach out to your contact who shared this.
+Questions along the way? Reach out to your Designer administrator.
